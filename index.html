@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffd48f">
+<title>Ayam vs Bebek - Perang Telur di Kampung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="wrap">
+    <canvas id="c"></canvas>
+
+    <!-- HUD atas -->
+    <div id="hud">
+      <div class="hp left" id="hp0">
+        <div class="hp-top"><span class="who">🐔 <b class="pname">Ayam</b></span><span class="num">100</span></div>
+        <div class="bar"><div class="lag"></div><div class="fill"></div></div>
+      </div>
+      <div class="center">
+        <div id="turnLabel">Giliran Ayam</div>
+        <div id="wind">
+          <span class="wlabel">Angin</span>
+          <div class="windbar"><div class="wfill"></div><div class="wmid"></div></div>
+          <span class="wtext">Tenang</span>
+        </div>
+        <div id="timer">20</div>
+      </div>
+      <div class="hp right" id="hp1">
+        <div class="hp-top"><span class="num">100</span><span class="who"><b class="pname">Bebek</b> 🦆</span></div>
+        <div class="bar"><div class="lag"></div><div class="fill"></div></div>
+      </div>
+    </div>
+
+    <div id="hint">Tarik ke belakang, lalu lepas untuk melempar telur!</div>
+    <div id="banner"></div>
+
+    <!-- Item -->
+    <div id="items">
+      <button class="item" data-item="heal" title="Tambah darah +30">
+        <span class="ic">❤️</span><span class="lb">Darah +30</span><span class="ct">1</span>
+      </button>
+      <button class="item" data-item="giant" title="Telur raksasa, kerusakan hampir 2x">
+        <span class="ic">🥚</span><span class="lb">Telur Raksasa</span><span class="ct">1</span>
+      </button>
+      <button class="item" data-item="double" title="Lempar dua telur sekaligus">
+        <span class="ic">✌️</span><span class="lb">Lempar 2x</span><span class="ct">1</span>
+      </button>
+    </div>
+
+    <!-- Tombol kontrol -->
+    <div id="controls">
+      <button id="btnPause" class="ctl" title="Jeda">⏸</button>
+      <button id="btnSound" class="ctl" title="Suara">🔊</button>
+      <button id="btnFull" class="ctl" title="Layar penuh">⛶</button>
+    </div>
+  </div>
+
+  <!-- MENU UTAMA -->
+  <div id="menu" class="overlay show">
+    <div class="panel">
+      <div class="title"><span class="bob">🐔</span> Ayam <small>vs</small> Bebek <span class="bob d2">🦆</span></div>
+      <div class="subtitle">Perang Telur di Kampung</div>
+
+      <div id="menuMain" class="menu-page">
+        <button class="btn big" id="btn1p">🎮 1 Pemain <small>(lawan komputer)</small></button>
+        <button class="btn big alt" id="btn2p">👥 2 Pemain <small>(gantian di satu HP)</small></button>
+        <button class="btn ghost" id="btnHow">📖 Cara Bermain</button>
+      </div>
+
+      <div id="menu1p" class="menu-page hidden">
+        <div class="lbl">Pilih jagoanmu</div>
+        <div class="choice" id="pickSide">
+          <button class="opt sel" data-side="0">🐔 Ayam</button>
+          <button class="opt" data-side="1">🦆 Bebek</button>
+        </div>
+        <div class="lbl">Tingkat kesulitan</div>
+        <div class="choice" id="pickDiff">
+          <button class="opt" data-diff="mudah">Mudah</button>
+          <button class="opt sel" data-diff="sedang">Sedang</button>
+          <button class="opt" data-diff="sulit">Sulit</button>
+        </div>
+        <button class="btn big" id="btnStart1p">Mulai! 🥚</button>
+        <button class="btn ghost" data-back>← Kembali</button>
+      </div>
+
+      <div id="menuHow" class="menu-page hidden">
+        <ul class="how">
+          <li>🎯 <b>Melempar:</b> sentuh/klik layar, <b>tarik ke belakang</b> (menjauhi lawan), atur sudut &amp; kekuatan, lalu <b>lepas</b>.</li>
+          <li>🌬️ <b>Angin</b> berubah tiap giliran dan membelokkan telur. Lihat panah angin di atas.</li>
+          <li>🎋 Ada <b>pagar bambu</b> di tengah. Lempar melambung supaya tidak tertahan.</li>
+          <li>🎯 Kena <b>kepala</b> = kerusakan lebih besar! Telur yang jatuh dekat lawan tetap memercik sedikit.</li>
+          <li>❤️ <b>Darah +30</b> menambah darah · 🥚 <b>Telur Raksasa</b> kerusakan hampir 2x · ✌️ <b>Lempar 2x</b> dua telur sekaligus.</li>
+          <li>Setiap item hanya bisa dipakai <b>1 kali per pertandingan</b>, dan maksimal <b>1 item per giliran</b>.</li>
+          <li>⏱️ Ada batas waktu 20 detik tiap giliran.</li>
+          <li>🏆 Yang darahnya habis duluan, <b>kalah</b>!</li>
+        </ul>
+        <button class="btn ghost" data-back>← Kembali</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JEDA -->
+  <div id="pause" class="overlay">
+    <div class="panel small">
+      <div class="title sm">⏸ Jeda</div>
+      <button class="btn big" id="btnResume">▶ Lanjut</button>
+      <button class="btn alt" id="btnRestart">🔄 Ulangi</button>
+      <button class="btn ghost" id="btnToMenu">🏠 Menu Utama</button>
+    </div>
+  </div>
+
+  <!-- SELESAI -->
+  <div id="over" class="overlay">
+    <div class="panel small">
+      <div class="win-emoji" id="winEmoji">🐔</div>
+      <div class="title sm" id="winText">Ayam Menang!</div>
+      <div class="subtitle" id="winSub"></div>
+      <button class="btn big" id="btnAgain">🔄 Main Lagi</button>
+      <button class="btn ghost" id="btnOverMenu">🏠 Menu Utama</button>
+    </div>
+  </div>
+
+  <!-- Saran putar HP -->
+  <div id="rotate" class="overlay">
+    <div class="panel small">
+      <div class="win-emoji rot">📱</div>
+      <div class="title sm">Putar HP-mu</div>
+      <div class="subtitle">Main lebih seru dalam posisi mendatar (landscape).</div>
+      <button class="btn ghost" id="btnRotateOk">Lanjut saja</button>
+    </div>
+  </div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
